@@ -4,8 +4,8 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 
 class CustomUserManager(BaseUserManager):
 
-    def create_user(self, account_number, password=None):
-        user = self.model(account_number=account_number)
+    def create_user(self, account_number, password=None, **extra_fields):
+        user = self.model(account_number=account_number, **extra_fields)
         user.set_password(password)
         user.save()
         return user

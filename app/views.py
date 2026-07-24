@@ -6,28 +6,18 @@ from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import CustomUser
-from .serializers import RegisterSerializer, LoginSerializer
+from .serializers import RegisterSerializer, LoginSerializer, RefreshSerializer
 
 
 class RegisterAPIView(generics.CreateAPIView):
     serializer_class = RegisterSerializer
 
 
-class LoginAPIView(generics.GenericAPIView):
-    serializer_class = LoginSerializer
-
+class LoginAPIView(APIView):
     def post(self, request):
-        serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        user = serializer.validated_data["user"]
-        refresh = RefreshToken.for_user(user)
-
-        return Response({
-            "refresh": str(refresh),
-            "access": str(refresh.access_token),
-        })
-
+        serializer = LoginSerializer(data = request.data)
+        serializer.is_valid(raise_exception = True)
+        return Response(serializer.data, status = status.HTTP_200_OK)
 
 class ProfileAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -58,3 +48,9 @@ class LogoutAPIView(generics.GenericAPIView):
                 {"error": "Invalid refresh token."},
                 status=status.HTTP_400_BAD_REQUEST
             )
+
+class RefreshAPIView(APIView):
+    def post(self, request):
+        serializer = RefreshSerializer(data = request.data)
+        serializer.is_valid(raise_exception = True)
+        return Response(serializer.data)
